@@ -39,7 +39,7 @@ function PublicProfile({ data }: { data: PublicData }) {
     { label: 'Email', href: p.email && 'mailto:' + p.email, icon: Mail },
     { label: 'WhatsApp', href: p.whatsapp && 'https://wa.me/' + p.whatsapp.slice(1), icon: MessageCircle },
     { label: 'LinkedIn', href: p.linkedin, icon: Linkedin },
-    { label: 'Website', href: p.website, icon: Globe2 },
+    { label: 'Website', href: p.website === url ? '' : p.website, icon: Globe2 },
   ];
   async function copyLink() {
     try {
@@ -120,15 +120,22 @@ function PublicProfile({ data }: { data: PublicData }) {
         </div>
       </section>
 
-      {p.portfolio.length > 0 && <section className="section" aria-labelledby="work-title">
-        <div className="section-heading"><h2 id="work-title">Featured work</h2></div>
-        <div className="bento projects">
-          {p.portfolio.map((card, index) => <article className="service" key={card.title + index}>
-            <h3>{card.link ? <a href={card.link}>{card.title} <ArrowUpRight size={16} /></a> : card.title}</h3>
-            <p>{card.description}</p>
-          </article>)}
-        </div>
-      </section>}
+      {[false, true].map(upcoming => {
+        const projects = p.portfolio.filter(project => Boolean(project.upcoming) === upcoming);
+        const titleId = upcoming ? 'upcoming-title' : 'work-title';
+        return projects.length > 0 && <section className="section" aria-labelledby={titleId} key={titleId}>
+          <div className="section-heading"><h2 id={titleId}>{upcoming ? 'Project in view' : 'Featured work'}</h2></div>
+          <div className="bento projects">
+            {projects.map((project, index) => <article className="service" key={project.title + index}>
+              <h3>{project.link ? <a href={project.link}>{project.title} <ArrowUpRight size={16} /></a> : project.title}</h3>
+              <p>{project.description}</p>
+              {project.alternateLink && <a className="text-action" href={project.alternateLink}>
+                {new URL(project.alternateLink).hostname} <ArrowUpRight size={14} />
+              </a>}
+            </article>)}
+          </div>
+        </section>;
+      })}
       {p.formEnabled && <Connect data={data} />}
     </main>
     <Footer company={p.company} />

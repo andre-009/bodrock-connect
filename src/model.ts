@@ -1,13 +1,19 @@
 import type { Profile, LeadInput, Settings } from '../server/schemas';
 export type { Profile, Settings } from '../server/schemas';
 
-export const canonicalUrl = 'https://connect.bodrockwebdesign.com/';
+export const canonicalUrl = 'https://bodrockwebdesign.com/';
 export const initialProfile: Profile = {
   firstName: 'Andrew', lastName: 'Ayeni', role: 'Founder & Lead Developer', company: 'Bodrock Web Design',
   headline: 'Building intelligent software and automating businesses for growth.',
   intro: 'I’m Andrew, founder of Bodrock Web Design. I build web applications, SaaS products and AI automations that help businesses work better.',
   website: 'https://bodrockwebdesign.com/', email: 'hello@bodrockwebdesign.com', phone: '', whatsapp: '', linkedin: '',
-  logo: '/bodrock-logo.png', photo: '', blue: '#0047a3', teal: '#00c2c7', formEnabled: false, portfolio: [], privacyUrl: '',
+  logo: '/bodrock-logo.png', photo: '', blue: '#0047a3', teal: '#00c2c7', formEnabled: false, privacyUrl: '',
+  portfolio: [
+    { title: 'Melanin Circle', description: 'Community platform', link: 'https://melanincircle.com/' },
+    { title: 'HitBay Apparels', description: 'Apparel website', link: 'https://hitbayapparels.com/' },
+    { title: 'Inuka Africa', description: 'Inuka Africa and Inuka USA websites', link: 'https://inuka-africa.org/', alternateLink: 'https://inukausa.org/' },
+    { title: 'Celebweave', description: 'Upcoming project', link: 'https://celebweave.com/', upcoming: true },
+  ],
   consent: 'I agree that Bodrock Web Design may store my details and contact me about my enquiry.',
   services: [
     { title: 'Software Development', description: 'Custom software shaped around the way your business works.', link: '' },

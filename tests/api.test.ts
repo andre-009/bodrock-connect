@@ -9,7 +9,7 @@ import { createHandler, csvCell } from '../server/handler';
 import { initialProfile, type Lead, type Profile } from '../src/model';
 import { vcard } from '../src/vcard';
 
-const site = 'https://connect.bodrockwebdesign.com/';
+const site = 'https://bodrockwebdesign.com/';
 
 test('vCard includes approved defaults, structured names and byte-folded UTF-8', () => {
   const card = vcard({ ...initialProfile, company: 'É'.repeat(60), role: 'Development; Design, Inc.' }, site);

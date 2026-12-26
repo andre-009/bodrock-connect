@@ -5,7 +5,7 @@ import { statusLabels, statuses, type Lead, type Profile, type PublicData, type 
 import { DemoNote, Logo, ThemeButton } from './ui';
 
 type AdminData = { profile: Profile; settings: Settings; demo: boolean; mailConfigured: boolean };
-type Row = Profile['services'][number];
+type Row = Profile['portfolio'][number];
 
 export default function Admin({ data }: { data: PublicData }) {
   const [info, setInfo] = useState<AdminData | null>(null);
@@ -204,7 +204,7 @@ function SettingsForm({ initial, onSave }: { initial: AdminData; onSave: (data: 
       <label>Brand teal<input type="color" value={profile.teal} onChange={event => setProfile({ ...profile, teal: event.target.value })} /></label>
     </div>
     <CardEditor label="Services" rows={profile.services} setRows={services => setProfile({ ...profile, services })} />
-    <CardEditor label="Portfolio" rows={profile.portfolio} setRows={portfolio => setProfile({ ...profile, portfolio })} />
+    <CardEditor portfolio label="Portfolio" rows={profile.portfolio} setRows={portfolio => setProfile({ ...profile, portfolio })} />
     <h3>Connection form</h3>
     <label className="checkbox"><input type="checkbox" checked={profile.formEnabled}
       onChange={event => setProfile({ ...profile, formEnabled: event.target.checked })} /><span>Enable Let’s Connect</span></label>
@@ -221,7 +221,7 @@ function SettingsForm({ initial, onSave }: { initial: AdminData; onSave: (data: 
   </form>;
 }
 
-function CardEditor({ label, rows, setRows }: { label: string; rows: Row[]; setRows: (rows: Row[]) => void }) {
+function CardEditor({ label, rows, setRows, portfolio = false }: { label: string; rows: Row[]; setRows: (rows: Row[]) => void; portfolio?: boolean }) {
   const [keys, setKeys] = useState(() => rows.map(() => crypto.randomUUID()));
   return <div className="card-editor">
     <div className="section-heading"><h3>{label}</h3><button type="button" className="button" disabled={rows.length >= 8}
@@ -232,6 +232,16 @@ function CardEditor({ label, rows, setRows }: { label: string; rows: Row[]; setR
         <input value={row[key]} type={key === 'link' ? 'url' : 'text'} required={key !== 'link'}
           onChange={event => setRows(rows.map((item, i) => i === index ? { ...item, [key]: event.target.value } : item))} />
       </label>)}
+      {portfolio && <>
+        <label>Additional public link (optional)
+          <input type="url" value={row.alternateLink || ''} onChange={event => setRows(rows.map((item, i) =>
+            i === index ? { ...item, alternateLink: event.target.value } : item))} />
+        </label>
+        <label className="checkbox"><input type="checkbox" checked={Boolean(row.upcoming)} onChange={event =>
+          setRows(rows.map((item, i) => i === index ? { ...item, upcoming: event.target.checked } : item))} />
+          <span>Show under Project in view</span>
+        </label>
+      </>}
       <button type="button" className="button" onClick={() => { setRows(rows.filter((_, i) => i !== index)); setKeys(keys.filter((_, i) => i !== index)); }}>Remove entry</button>
     </fieldset>)}
   </div>;

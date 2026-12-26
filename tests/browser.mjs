@@ -31,13 +31,23 @@ try {
     await page.goto(origin);
     await page.getByRole('heading', { level: 1 }).waitFor();
     await page.getByRole('link', { name: 'Save Contact' }).waitFor();
+    const finished = page.getByRole('region', { name: 'Featured work' });
+    for (const [name, href] of [
+      ['Melanin Circle', 'https://melanincircle.com/'],
+      ['HitBay Apparels', 'https://hitbayapparels.com/'],
+      ['Inuka Africa', 'https://inuka-africa.org/'],
+      ['inukausa.org', 'https://inukausa.org/'],
+    ]) assert.equal(await finished.getByRole('link', { name, exact: true }).getAttribute('href'), href);
+    assert.equal(await finished.getByRole('link', { name: 'Celebweave' }).count(), 0);
+    const future = page.getByRole('region', { name: 'Project in view' });
+    assert.equal(await future.getByRole('link', { name: 'Celebweave' }).getAttribute('href'), 'https://celebweave.com/');
     await page.locator('.hero').evaluate(el => el.getAnimations().forEach(animation => animation.finish()));
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert(await page.locator('.logo img').evaluate(img => img.complete && img.naturalWidth > 0));
     await page.getByRole('button', { name: 'Share profile' }).click();
-    assert.equal(await page.evaluate(() => window.shared.url), 'https://connect.bodrockwebdesign.com/');
+    assert.equal(await page.evaluate(() => window.shared.url), 'https://bodrockwebdesign.com/');
     await page.getByRole('button', { name: 'Copy link' }).click();
-    assert.equal(await page.evaluate(() => window.copied), 'https://connect.bodrockwebdesign.com/');
+    assert.equal(await page.evaluate(() => window.copied), 'https://bodrockwebdesign.com/');
     await page.getByRole('button', { name: 'Switch to dark mode' }).click();
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
     await page.reload();
@@ -116,7 +126,7 @@ try {
     await page.getByText('Profile settings saved.').waitFor();
     const publicProfile = await (await page.request.get(origin + '/api/connect?action=profile')).json();
     assert.equal(publicProfile.profile.headline, 'Rendered test headline');
-    assert.equal(publicProfile.url, 'https://connect.bodrockwebdesign.com/');
+    assert.equal(publicProfile.url, 'https://bodrockwebdesign.com/');
     await headline.fill(original);
     const saved = page.waitForResponse(response => response.url().includes('action=settings') && response.request().method() === 'PUT');
     await page.getByRole('button', { name: 'Save settings' }).click();

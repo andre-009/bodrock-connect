@@ -17,7 +17,7 @@ export const profileSchema = z.object({
   headline: line(180).min(1), intro: line(420).min(1), website: optional(https), email: optional(email),
   phone: optional(phone), whatsapp: optional(phone), linkedin: optional(https), logo: image, photo: image,
   blue: z.string().regex(/^#[\da-f]{6}$/i), teal: z.string().regex(/^#[\da-f]{6}$/i),
-  services: z.array(card).max(8), portfolio: z.array(card).max(8), formEnabled: z.boolean(),
+  services: z.array(card).max(8), portfolio: z.array(card.extend({ alternateLink: optional(https).optional(), upcoming: z.boolean().optional() })).max(8), formEnabled: z.boolean(),
   privacyUrl: optional(https), consent: line(350).min(10),
 });
 export const leadSchema = z.object({
