@@ -2,12 +2,13 @@ import type { Profile, LeadInput, Settings } from '../server/schemas.ts';
 export type { Profile, Settings } from '../server/schemas.ts';
 
 export const canonicalUrl = 'https://bodrockwebdesign.com/';
+export const bundledHeadshot = '/andrew-ayeni.webp';
 export const initialProfile: Profile = {
   firstName: 'Andrew', lastName: 'Ayeni', role: 'Founder & Lead Developer', company: 'Bodrock Web Design',
   headline: 'Building intelligent software and automating businesses for growth.',
   intro: 'I’m Andrew, founder of Bodrock Web Design. I build web applications, SaaS products and AI automations that help businesses work better.',
   website: 'https://bodrockwebdesign.com/', email: 'hello@bodrockwebdesign.com', phone: '', whatsapp: '', linkedin: '',
-  logo: '/bodrock-logo.png', photo: '', blue: '#0047a3', teal: '#00c2c7', formEnabled: false, privacyUrl: '',
+  logo: '/bodrock-logo.png', photo: bundledHeadshot, blue: '#0047a3', teal: '#00c2c7', formEnabled: false, privacyUrl: '',
   portfolio: [
     { title: 'Melanin Circle', description: 'Community platform', link: 'https://melanincircle.com/' },
     { title: 'HitBay Apparels', description: 'Apparel website', link: 'https://hitbayapparels.com/' },

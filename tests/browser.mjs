@@ -44,6 +44,9 @@ try {
     await page.locator('.hero').evaluate(el => el.getAnimations().forEach(animation => animation.finish()));
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert(await page.locator('.logo img').evaluate(img => img.complete && img.naturalWidth > 0));
+    const portrait = page.getByRole('img', { name: 'Andrew Ayeni', exact: true });
+    await portrait.evaluate(img => img.decode());
+    assert(await portrait.evaluate(img => img.naturalWidth > 0));
     await page.getByRole('button', { name: 'Share profile' }).click();
     assert.equal(await page.evaluate(() => window.shared.url), 'https://bodrockwebdesign.com/');
     await page.getByRole('button', { name: 'Copy link' }).click();

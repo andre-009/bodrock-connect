@@ -4,7 +4,7 @@ Standalone React, TypeScript, Vite and Tailwind app for Andrew Ayeni of Bodrock 
 
 ## Screenshots
 
-The screenshots show the tested preview with its current image placeholder.
+The screenshots show the public profile with Andrew’s supplied headshot.
 
 | Desktop | Mobile dark mode |
 | --- | --- |

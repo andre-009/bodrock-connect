@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { bundledHeadshot } from '../src/model.ts';
 
 const line = (max: number) => z.string().trim().max(max).refine(value => !/[\r\n\x00-\x1f\x7f]/.test(value), 'Use a single line.');
 const optional = (schema: z.ZodType<string>) => z.union([z.literal(''), schema]);
@@ -9,7 +10,7 @@ const https = line(500).refine(value => {
 const email = line(254).refine(value => z.email().safeParse(value).success, 'Enter a valid email.');
 const phone = line(16).regex(/^\+[1-9][0-9]{6,14}$/);
 const image = z.string().max(900_000).refine(value =>
-  value === '' || value === '/bodrock-logo.png' || https.safeParse(value).success ||
+  value === '' || value === '/bodrock-logo.png' || value === bundledHeadshot || https.safeParse(value).success ||
   /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value), 'Use an HTTPS image or upload PNG, JPEG or WebP.');
 const card = z.object({ title: line(90).min(1), description: line(260).min(1), link: optional(https) });
 export const profileSchema = z.object({
