@@ -18,7 +18,7 @@ async function artifact(page, name, action) {
 }
 
 try {
-  const layouts = engine === webkit ? ['iPhone 13'] : ['Desktop Chrome', 'iPhone 13', 'Pixel 7'];
+  const layouts = engine === webkit ? ['iPhone 12 Mini', 'iPhone 13'] : ['Desktop Chrome', 'iPhone 12 Mini', 'iPhone 13', 'Pixel 7'];
   for (const layout of layouts) {
     const context = await browser.newContext(devices[layout]);
     await context.addInitScript(() => {
