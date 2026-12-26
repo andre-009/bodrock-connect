@@ -1,4 +1,4 @@
-import { fullName, type Profile } from './model';
+import { fullName, type Profile } from './model.ts';
 
 const escape = (value: string) => value.replace(/\\/g, '\\\\').replace(/\r\n|\r|\n/g, '\\n').replace(/([;,])/g, '\\$1');
 const bytes = new TextEncoder();

@@ -5,10 +5,10 @@ import { z } from 'zod';
 import {
   canonicalUrl, initialProfile, initialSettings,
   statuses, type Lead, type Profile, type Settings,
-} from '../src/model';
-import { vcard } from '../src/vcard';
-import { localFile } from './local';
-import { leadSchema, profileSchema, settingsSchema } from './schemas';
+} from '../src/model.ts';
+import { vcard } from '../src/vcard.ts';
+import { localFile } from './local.ts';
+import { leadSchema, profileSchema, settingsSchema } from './schemas.ts';
 
 const demoUser = 'demo@example.test';
 const demoPassword = 'Bodrock-Demo-Only';
@@ -20,7 +20,12 @@ const leadStatusSchema = z.object({ id: matchUuid, status: z.enum(statuses) });
 const socialInterests = (profile: Profile) => [...profile.services.map(service => service.title), 'Other'];
 
 class HttpError extends Error {
-  constructor(public status: number, message: string) { super(message); }
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
 }
 
 function validated<T>(schema: z.ZodType<T>, raw: unknown): T {

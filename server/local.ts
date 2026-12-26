@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { initialProfile, initialSettings, type Lead, type Profile, type Settings } from '../src/model';
+import { initialProfile, initialSettings, type Lead, type Profile, type Settings } from '../src/model.ts';
 
 type State = { profile: Profile; settings: Settings; leads: Lead[]; rate: Record<string, { hits: number; expires: number }> };
 const fixture: Lead[] = [

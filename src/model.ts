@@ -1,5 +1,5 @@
-import type { Profile, LeadInput, Settings } from '../server/schemas';
-export type { Profile, Settings } from '../server/schemas';
+import type { Profile, LeadInput, Settings } from '../server/schemas.ts';
+export type { Profile, Settings } from '../server/schemas.ts';
 
 export const canonicalUrl = 'https://bodrockwebdesign.com/';
 export const initialProfile: Profile = {

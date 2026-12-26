@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -10,6 +11,13 @@ import { initialProfile, type Lead, type Profile } from '../src/model';
 import { vcard } from '../src/vcard';
 
 const site = 'https://bodrockwebdesign.com/';
+
+test('the Vercel API entry point loads in native Node without the Vite or tsx loader', () => {
+  execFileSync(process.execPath, ['--input-type=module', '-e', `
+    const { default: handler } = await import('./api/connect.ts');
+    if (typeof handler !== 'function') throw new Error('Missing API handler');
+  `], { env: { NODE_ENV: 'production', VERCEL: '1' } });
+});
 
 test('vCard includes approved defaults, structured names and byte-folded UTF-8', () => {
   const card = vcard({ ...initialProfile, company: 'É'.repeat(60), role: 'Development; Design, Inc.' }, site);
