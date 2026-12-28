@@ -31,6 +31,11 @@ try {
     await page.goto(origin);
     await page.getByRole('heading', { level: 1 }).waitFor();
     await page.getByRole('link', { name: 'Save Contact' }).waitFor();
+    for (const [name, href] of [
+      ['Email', 'mailto:hello@bodrockwebdesign.com'],
+      ['WhatsApp', 'https://wa.me/2348102594413'],
+      ['LinkedIn', 'https://www.linkedin.com/in/andrew-ayeni-93600644a/'],
+    ]) assert.equal(await page.getByRole('link', { name, exact: true }).getAttribute('href'), href);
     const finished = page.getByRole('region', { name: 'Featured work' });
     for (const [name, href] of [
       ['Melanin Circle', 'https://melanincircle.com/'],
@@ -48,9 +53,9 @@ try {
     await portrait.evaluate(img => img.decode());
     assert(await portrait.evaluate(img => img.naturalWidth > 0));
     await page.getByRole('button', { name: 'Share profile' }).click();
-    assert.equal(await page.evaluate(() => window.shared.url), 'https://bodrockwebdesign.com/');
+    assert.equal(await page.evaluate(() => window.shared.url), 'https://bodrock-connect.vercel.app/');
     await page.getByRole('button', { name: 'Copy link' }).click();
-    assert.equal(await page.evaluate(() => window.copied), 'https://bodrockwebdesign.com/');
+    assert.equal(await page.evaluate(() => window.copied), 'https://bodrock-connect.vercel.app/');
     await page.getByRole('button', { name: 'Switch to dark mode' }).click();
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
     await page.reload();
@@ -64,7 +69,9 @@ try {
       await artifact(page, 'bodrock-contact.vcf', () => page.getByRole('link', { name: 'Save Contact' }).click());
       const vcf = await readFile(output + '/bodrock-contact.vcf', 'utf8');
       assert.match(vcf, /FN:Andrew Ayeni\r\n/);
-      assert.match(vcf, /EMAIL;TYPE=INTERNET,WORK:hello@bodrockwebdesign.com/);
+      assert.match(vcf, /EMAIL;TYPE=INTERNET,WORK:hello@bodrockwebdesign\.com/);
+      assert.match(vcf, /TEL;TYPE=WORK,VOICE:\+2347079630039/);
+      assert.match(vcf, /item2.URL:https:\/\/wa\.me\/2348102594413/);
     }
     await page.getByRole('link', { name: 'My QR code' }).click();
     await page.getByRole('img', { name: /QR code for/ }).waitFor();
@@ -79,6 +86,13 @@ try {
       await artifact(page, 'bodrock-wallpaper.png', () => page.getByRole('button', { name: 'Download PNG' }).click());
       await artifact(page, 'bodrock-wallpaper.svg', () => page.getByRole('button', { name: 'Download SVG' }).click());
       await page.screenshot({ path: output + '/event-wallpaper.png', fullPage: true });
+    }
+    await page.getByRole('button', { name: 'Offline vCard' }).click();
+    await page.getByRole('img', { name: /offline vCard/ }).waitFor();
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    if (layout === 'Desktop Chrome') {
+      await artifact(page, 'bodrock-offline-vcard.png', () => page.getByRole('button', { name: 'Download PNG' }).click());
+      await artifact(page, 'bodrock-offline-vcard.svg', () => page.getByRole('button', { name: 'Download SVG' }).click());
     }
     assert.deepEqual(exceptions, []);
     console.log(engine.name() + ' · ' + layout + ' · profile, theme, share/copy and QR passed');
@@ -129,7 +143,7 @@ try {
     await page.getByText('Profile settings saved.').waitFor();
     const publicProfile = await (await page.request.get(origin + '/api/connect?action=profile')).json();
     assert.equal(publicProfile.profile.headline, 'Rendered test headline');
-    assert.equal(publicProfile.url, 'https://bodrockwebdesign.com/');
+    assert.equal(publicProfile.url, 'https://bodrock-connect.vercel.app/');
     await headline.fill(original);
     const saved = page.waitForResponse(response => response.url().includes('action=settings') && response.request().method() === 'PUT');
     await page.getByRole('button', { name: 'Save settings' }).click();

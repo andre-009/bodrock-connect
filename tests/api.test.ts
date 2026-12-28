@@ -10,7 +10,7 @@ import { createHandler, csvCell } from '../server/handler';
 import { initialProfile, type Lead, type Profile } from '../src/model';
 import { vcard } from '../src/vcard';
 
-const site = 'https://bodrockwebdesign.com/';
+const site = 'https://bodrock-connect.vercel.app/';
 
 test('the Vercel API entry point loads in native Node without the Vite or tsx loader', () => {
   execFileSync(process.execPath, ['--input-type=module', '-e', `
@@ -20,14 +20,20 @@ test('the Vercel API entry point loads in native Node without the Vite or tsx lo
 });
 
 test('vCard includes approved defaults, structured names and byte-folded UTF-8', () => {
-  const card = vcard({ ...initialProfile, company: 'É'.repeat(60), role: 'Development; Design, Inc.' }, site);
+  const card = vcard({ ...initialProfile, company: 'É'.repeat(60), role: 'Development; Design, Inc.', phone: '', whatsapp: '' });
   assert.match(card, /N:Ayeni;Andrew;;;\r\nFN:Andrew Ayeni\r\n/);
   assert.match(card, /EMAIL;TYPE=INTERNET,WORK:hello@bodrockwebdesign\.com/);
   assert.match(card, /TITLE:Development\\; Design\\, Inc\./);
   assert(!card.includes('TEL;'));
+  assert(!card.includes('wa.me'));
   assert(card.split('\r\n').every(line => Buffer.byteLength(line) <= 75));
   assert(!card.includes('�'));
-  assert.match(vcard({ ...initialProfile, phone: '+2341234567890' }, site), /TEL;TYPE=WORK,VOICE:\+2341234567890/);
+  const publicCard = vcard(initialProfile);
+  assert.match(publicCard, /UID:bodrockwebdesign\.com-bodrock-contact\r\n/);
+  assert.match(publicCard, /TEL;TYPE=WORK,VOICE:\+2347079630039\r\n/);
+  assert.match(publicCard, /item1.TEL;TYPE=CELL:\+2348102594413\r\nitem1.X-ABLabel:WhatsApp\r\n/);
+  assert.match(publicCard, /item2.URL:https:\/\/wa\.me\/2348102594413\r\nitem2.X-ABLabel:WhatsApp\r\n/);
+  assert.match(publicCard, /URL:https:\/\/bodrockwebdesign\.com\/\r\n/);
   assert.equal(csvCell('  =2+2'), '"\'  =2+2"');
 });
 

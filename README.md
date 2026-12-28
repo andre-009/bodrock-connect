@@ -29,7 +29,7 @@ npm run demo
 
 Open the local URL printed by Vite. Visit **Admin** and sign in with `demo@example.test` and `Bodrock-Demo-Only`. This explicitly enabled demo accepts synthetic email addresses ending in `.test`, persists example leads and edits in `.demo/state.json`, and keeps sessions in memory. Set `DEMO_DATA_PATH` to isolate a separate demo instance. The Vercel API has no demo mode.
 
-The QR encodes `https://bodrockwebdesign.com/` by default. Keep that URL stable after publishing. For a private test address, set `PUBLIC_PROFILE_URL` to its exact origin with a trailing slash. Download QR assets again after changing the address.
+The event QR, Share Profile and Copy Link use `https://bodrock-connect.vercel.app/` by default. Keep that URL stable after publishing. For a private test address, set `PUBLIC_PROFILE_URL` to its exact origin with a trailing slash. Download QR assets again after changing the address.
 
 ## Configure Supabase and deploy
 
@@ -43,7 +43,7 @@ The QR encodes `https://bodrockwebdesign.com/` by default. Keep that URL stable 
    | `SUPABASE_SERVICE_ROLE_KEY` | Supabase server-side service-role key from project settings |
    | `ADMIN_USER_ID` | Andrew’s confirmed Auth user UUID |
    | `RATE_LIMIT_SECRET` | Independently generated random value of at least 32 characters, e.g. `openssl rand -hex 32` |
-   | `PUBLIC_PROFILE_URL` | `https://bodrockwebdesign.com/` for the event deployment |
+   | `PUBLIC_PROFILE_URL` | `https://bodrock-connect.vercel.app/` for the event deployment |
    | `RESEND_API_KEY` | Optional Resend API key for notifications |
    | `NOTIFICATION_FROM` | Optional verified Resend sender address |
 
@@ -55,7 +55,7 @@ The QR encodes `https://bodrockwebdesign.com/` by default. Keep that URL stable 
 
 ## Event QR and contact saving
 
-Open **My QR code**, choose **Square** or **Wallpaper**, then download PNG or SVG. The square is 1200 × 1200 and the iPhone-friendly wallpaper is 1200 × 2600. **Full screen** works as a dedicated in-app presentation. You can also open the PNG in Photos to display it full-screen. Keep the white margin when printing. **Save Contact** downloads a vCard independently of lead capture. Native profile sharing falls back to copying the URL.
+Open **My QR code**, choose **Square** or **Wallpaper**, then download PNG or SVG. Choose **Offline vCard** for a QR that encodes the same public fields as the vCard download. Regenerate this backup after editing contact details. The square is 1200 × 1200 and the iPhone-friendly wallpaper is 1200 × 2600. **Full screen** works as a dedicated in-app presentation. You can also open the PNG in Photos to display it full-screen. Keep the white margin when printing. **Save Contact** downloads a vCard independently of lead capture. Native profile sharing falls back to copying the URL.
 
 ## Operations and verification
 

@@ -1,13 +1,13 @@
 import type { Profile, LeadInput, Settings } from '../server/schemas.ts';
 export type { Profile, Settings } from '../server/schemas.ts';
 
-export const canonicalUrl = 'https://bodrockwebdesign.com/';
+export const canonicalUrl = 'https://bodrock-connect.vercel.app/';
 export const bundledHeadshot = '/andrew-ayeni.webp';
 export const initialProfile: Profile = {
   firstName: 'Andrew', lastName: 'Ayeni', role: 'Founder & Lead Developer', company: 'Bodrock Web Design',
   headline: 'Building intelligent software and automating businesses for growth.',
   intro: 'I’m Andrew, founder of Bodrock Web Design. I build web applications, SaaS products and AI automations that help businesses work better.',
-  website: 'https://bodrockwebdesign.com/', email: 'hello@bodrockwebdesign.com', phone: '', whatsapp: '', linkedin: '',
+  website: 'https://bodrockwebdesign.com/', email: 'hello@bodrockwebdesign.com', phone: '+2347079630039', whatsapp: '+2348102594413', linkedin: 'https://www.linkedin.com/in/andrew-ayeni-93600644a/',
   logo: '/bodrock-logo.png', photo: bundledHeadshot, blue: '#0047a3', teal: '#00c2c7', formEnabled: false, privacyUrl: '',
   portfolio: [
     { title: 'Melanin Circle', description: 'Community platform', link: 'https://melanincircle.com/' },
@@ -33,3 +33,4 @@ export type Lead = Pick<LeadInput, 'name' | 'company' | 'email' | 'phone' | 'int
 export const initialSettings: Settings = { notify: false, inbox: '' };
 export type PublicData = { profile: Profile; url: string; demo: boolean };
 export const fullName = (p: Profile) => [p.firstName, p.lastName].filter(Boolean).join(' ');
+export const whatsappUrl = (phone: string) => phone ? 'https://wa.me/' + phone.slice(1) : '';

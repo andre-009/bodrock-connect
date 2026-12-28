@@ -181,7 +181,7 @@ export function createHandler(env: Environment, demoPath?: string) {
         if (action === 'profile') return json(200, { profile, url, demo: Boolean(demo) });
         res.setHeader('Content-Type', 'text/vcard; charset=utf-8');
         res.setHeader('Content-Disposition', 'attachment; filename="bodrock-contact.vcf"');
-        return res.end(vcard(profile, url));
+        return res.end(vcard(profile));
       }
       if (method !== 'GET') sameOrigin(req);
       if (action === 'submit' && method === 'POST') {

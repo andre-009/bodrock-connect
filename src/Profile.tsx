@@ -3,7 +3,7 @@ import { motion, MotionConfig } from 'framer-motion';
 import { ArrowDownToLine, ArrowDown, ArrowRight, ArrowUpRight, Boxes, CodeXml, Globe2, Link2, Linkedin,
   Mail, MessageCircle, QrCode, Share2, Sparkles, Workflow, LayoutTemplate, Check } from 'lucide-react';
 import { api, message, vcardUrl } from './client';
-import { canonicalUrl, fullName, initialProfile, type PublicData } from './model';
+import { canonicalUrl, fullName, initialProfile, whatsappUrl, type PublicData } from './model';
 import { DemoNote, Footer, Logo, Portrait, ThemeButton } from './ui';
 
 const icons = [CodeXml, LayoutTemplate, Boxes, Sparkles, Workflow];
@@ -37,7 +37,7 @@ function PublicProfile({ data }: { data: PublicData }) {
   useEffect(() => { if (manualCopy) manualCopyField.current?.select(); }, [manualCopy]);
   const contacts = [
     { label: 'Email', href: p.email && 'mailto:' + p.email, icon: Mail },
-    { label: 'WhatsApp', href: p.whatsapp && 'https://wa.me/' + p.whatsapp.slice(1), icon: MessageCircle },
+    { label: 'WhatsApp', href: whatsappUrl(p.whatsapp), icon: MessageCircle },
     { label: 'LinkedIn', href: p.linkedin, icon: Linkedin },
     { label: 'Website', href: p.website === url ? '' : p.website, icon: Globe2 },
   ];

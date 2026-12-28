@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import { ArrowLeft, Download, Expand, Link2, Minimize, QrCode, Smartphone } from 'lucide-react';
+import { ArrowLeft, Download, Expand, Link2, Minimize, QrCode, Smartphone, Contact } from 'lucide-react';
 import { download, message } from './client';
 import { fullName, type PublicData } from './model';
 import { Logo, ThemeButton } from './ui';
+import { vcard } from './vcard';
 
-const xml = (value: string) => value.replace(/[<>&"']/g, char => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[char]!);
-function qrPath(url: string) {
-  const { modules } = QRCode.create(url, { errorCorrectionLevel: 'M' });
+function qrPath(payload: string) {
+  const { modules } = QRCode.create(payload, { errorCorrectionLevel: 'M' });
   let path = '';
   for (let y = 0; y < modules.size; y++) {
     for (let x = 0; x < modules.size; x++) if (modules.get(y, x)) path += 'M' + (x + 4) + ' ' + (y + 4) + 'h1v1h-1z';
@@ -16,7 +16,9 @@ function qrPath(url: string) {
 }
 
 export default function Qr({ data: { profile, url, demo } }: { data: PublicData }) {
-  const [wallpaper, setWallpaper] = useState(false);
+  const [mode, setMode] = useState<'square' | 'wallpaper' | 'contact'>('square');
+  const wallpaper = mode === 'wallpaper';
+  const offline = mode === 'contact';
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
@@ -35,19 +37,20 @@ export default function Qr({ data: { profile, url, demo } }: { data: PublicData 
       fullScreenButton.current?.focus();
     };
   }, [presentation]);
-  const qr = useMemo(() => qrPath(url), [url]);
+  const payload = offline ? vcard(profile) : url;
+  const qr = useMemo(() => qrPath(payload), [payload]);
   const width = 1200;
   const height = wallpaper ? 2600 : 1200;
-  const size = wallpaper ? 800 : 700;
+  const size = wallpaper || offline ? 800 : 700;
   const x = (width - size) / 2;
-  const y = wallpaper ? 910 : 250;
+  const y = wallpaper ? 910 : offline ? 240 : 250;
   const name = fullName(profile).slice(0, 42);
   const company = profile.company.slice(0, 44);
   const host = new URL(url).host;
   const clipId = 'qr-card';
   const qrImage = <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`}
     role="img" aria-labelledby="qr-art-title">
-    <title id="qr-art-title">QR code for {name}’s Bodrock profile</title>
+    <title id="qr-art-title">QR code for {name}’s {offline ? 'offline vCard' : 'Bodrock profile'}</title>
     <defs>
       <linearGradient id="qr-gradient" x1="0" y1="1" x2="1" y2="0">
         <stop stopColor="#051633" /><stop offset="0.64" stopColor="#08316d" /><stop offset="1" stopColor={profile.blue} />
@@ -63,8 +66,8 @@ export default function Qr({ data: { profile, url, demo } }: { data: PublicData 
       <g textAnchor="middle" fontFamily="Arial, Helvetica, sans-serif" fill="white">
         <text x="600" y={wallpaper ? 670 : 115} fontSize="35" letterSpacing="3" fontWeight="700">{company.toUpperCase()}</text>
         <text x="600" y={wallpaper ? 785 : 200} fontSize={name.length > 25 ? 44 : 68} fontWeight="700">{name}</text>
-        <text x="600" y={wallpaper ? 1880 : 1050} fontSize="50" fontWeight="700">Scan to connect</text>
-        <text x="600" y={wallpaper ? 1970 : 1118} fontSize="34" fill="#d5edff">{host}</text>
+        <text x="600" y={wallpaper ? 1880 : offline ? 1128 : 1050} fontSize="50" fontWeight="700">{offline ? 'Save contact offline' : 'Scan to connect'}</text>
+        {!offline && <text x="600" y={wallpaper ? 1970 : 1118} fontSize="34" fill="#d5edff">{host}</text>}
       </g>
       <rect x={x - 32} y={y - 32} width={size + 64} height={size + 64} rx="56" fill="white" />
       <g transform={`translate(${x} ${y}) scale(${size / qr.size})`}>
@@ -81,8 +84,8 @@ export default function Qr({ data: { profile, url, demo } }: { data: PublicData 
       const node = stage.current?.querySelector('svg');
       if (!node) throw new Error('The QR graphic is unavailable.');
       const markup = new XMLSerializer().serializeToString(node);
-      const svg = new Blob([markup.replace(/<title[^>]*>.*?<\/title>/, '<title>' + xml(name) + ' profile QR</title>')], { type: 'image/svg+xml;charset=utf-8' });
-      const filename = 'bodrock-' + (wallpaper ? 'wallpaper' : 'qr') + '.' + format;
+      const svg = new Blob([markup], { type: 'image/svg+xml;charset=utf-8' });
+      const filename = 'bodrock-' + (offline ? 'offline-vcard' : wallpaper ? 'wallpaper' : 'qr') + '.' + format;
       if (format === 'svg') download(svg, filename);
       else {
         const work = URL.createObjectURL(svg);
@@ -114,18 +117,21 @@ export default function Qr({ data: { profile, url, demo } }: { data: PublicData 
       <div className="qr-controls" inert={presentation}>
         <div className="service-icon"><QrCode size={24} /></div>
         <h1>Scan to connect.</h1>
-        <p>Share your profile in person. The same QR keeps working when you update your contact details.</p>
+        <p>{offline
+          ? 'This QR contains your public contact details. Regenerate it if those details change.'
+          : 'Share your live profile. Choose Offline vCard to share contact details without opening the website.'}</p>
         {demo && <p className="demo-note"><strong>Preview QR</strong><span>This code points to the configured event address.</span></p>}
-        <div className="segmented" aria-label="QR format">
-          <button aria-pressed={!wallpaper} onClick={() => setWallpaper(false)}><QrCode size={17} /> Square</button>
-          <button aria-pressed={wallpaper} onClick={() => setWallpaper(true)}><Smartphone size={17} /> Wallpaper</button>
+        <div className="segmented" role="group" aria-label="QR format">
+          <button aria-pressed={mode === 'square'} onClick={() => setMode('square')}><QrCode size={17} /> Square</button>
+          <button aria-pressed={wallpaper} onClick={() => setMode('wallpaper')}><Smartphone size={17} /> Wallpaper</button>
+          <button aria-pressed={offline} onClick={() => setMode('contact')}><Contact size={17} /> Offline vCard</button>
         </div>
         <div className="actions">
           <button className="button primary" disabled={busy} onClick={() => exportImage('png')}><Download size={18} /> Download PNG</button>
           <button className="button" disabled={busy} onClick={() => exportImage('svg')}>Download SVG</button>
         </div>
         <button className="button" ref={fullScreenButton} onClick={fullscreen}><Expand size={17} /> Full screen</button>
-        <a className="qr-link" href={url}><Link2 size={15} />{host}</a>
+        {!offline && <a className="qr-link" href={url}><Link2 size={15} />{host}</a>}
         <p className="feedback" aria-live="polite">{notice}</p>
       </div>
       <div className={'qr-stage' + (wallpaper ? ' wallpaper' : '') + (presentation ? ' presentation' : '')} ref={stage}
